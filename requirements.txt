@@ -1,0 +1,3 @@
+websockets
+davey>=0.2.0
+truststore; python_version >= "3.10"

@@ -1,0 +1,39 @@
+# Secrets, credentials, and account state (never commit)
+session.json
+session.json.*
+accounts/
+*.json.broken-*
+*.bak
+
+# Watcher credentials and logs
+Watcher/watcher_session.json
+Watcher/watcher_debug.log*
+watcher_session.json
+watcher_debug.log*
+
+# Streamer credentials, stats, logs, dependencies, and custom media
+Streamer/streamertoken*.json
+Streamer/streamer_stats.json*
+Streamer/streamer_debug.log*
+Streamer/node_modules/
+Streamer/package-lock.json
+Streamer/assets/
+
+# GameTime state and generated launchers
+GameTime/gametime_auto.json*
+GameTime/gametime_auto.lock
+GameTime/gametime_run.cmd
+GameTime/gametime_task.xml
+
+# Cached catalog and runtime stubs
+data/
+lib/stubs/
+lib/notorious_stub*
+
+# Python, Node, and OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,69 @@
+# Notorious maxer
+
+Local, privacy-focused Discord badge leveling CLI for **Game Time**, **Game Variety**, and **Go Live Streaming**.
+
+All connections go directly to official Discord endpoints (`discord.com`, `cdn.discordapp.com`, `gateway.discord.gg`, `*.discord.media`). No third-party property APIs, no GitHub login/star/follow gates, no forced server joins, no Rich Presence broadcasts, and no alt-account profile/bio modifications.
+
+## Features
+
+- **Game Time**:
+  - **Stand-ins (recommended)**: Launches lightweight local stand-in processes named after detectable games while the official Discord desktop client is running.
+  - **Endpoint run**: Submits batched game telemetry directly to Discord (manual or scheduled daily via Windows Task Scheduler / Linux `cron`).
+- **Game Variety**: Iterates across Discord's detectable games catalog.
+- **Streaming**: Runs a real Go Live stream in a chosen voice channel via `Streamer/Streamer.js` (Node.js + `ffmpeg`), optionally looping `Streamer/assets/video.mp4` behind the local stream card.
+- **Start Watcher**: Launches `Watcher/stream_watcher.py` on an alt account so stream hours count while someone watches in the voice channel (your alt's bio and custom status stay untouched).
+- **Inspect Discord Profile & Badges**: Displays equipped profile badges and badge tier progress.
+- **Multi-account support**: Switch or add accounts with encrypted local secret storage (Windows DPAPI + user ACL via `icacls`, or Linux `secret-tool` desktop keyring).
+
+## Requirements
+
+- **Python 3.9+** (`Python 3.11+` x64 recommended on Windows for the `davey` DAVE E2EE library used by the Watcher)
+- **Python packages** (`requirements.txt`):
+  ```sh
+  pip install -r requirements.txt
+  ```
+- **For Streaming**:
+  - 64-bit OS (`x86_64` or `arm64`)
+  - **Node.js 22.18+** with `npm`
+  - Release build of **ffmpeg** with `libx264` on `PATH` (or set `FFMPEG_PATH`)
+  - Missing Node.js/ffmpeg and npm dependencies (`Streamer/package.json`) can be installed automatically when launching Streaming.
+
+## Quick Start
+
+1. Clone the repository and install Python dependencies:
+   ```sh
+   pip install -r requirements.txt
+   ```
+2. Run the main menu:
+   - **Windows**:
+     ```powershell
+     py -3 NotoriousMaxer.py
+     ```
+   - **Linux / macOS**:
+     ```sh
+     python3 NotoriousMaxer.py
+     ```
+3. Paste your Discord account token and cookie when prompted. Credentials are saved locally in `session.json` (protected via Windows DPAPI or Linux keyring) and are ignored by Git.
+
+## Standalone Tools
+
+- **Game Time daily runner**:
+  ```sh
+  python GameTime/GameTime.py --run
+  python GameTime/GameTime.py --status
+  python GameTime/GameTime.py --install --at 09:00
+  python GameTime/GameTime.py --remove
+  ```
+- **Alt-account Stream Watcher**:
+  ```sh
+  python Watcher/stream_watcher.py <streaming_user_id>
+  ```
+- **Go Live Streamer**:
+  ```sh
+  cd Streamer && npm install && node Streamer.js
+  ```
+
+## Security Notes
+
+- `session.json`, `accounts/`, `Watcher/watcher_session.json`, `Streamer/streamertoken2.json`, and `*.log` files are excluded in `.gitignore`. Never commit or share them.
+- Using user tokens for automated activity violates Discord's Terms of Service. Use at your own risk.
