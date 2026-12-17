@@ -1,4 +1,4 @@
-﻿# Notorious maxer — Windows one-command installer / launcher
+# Notorious maxer - Windows one-command installer / launcher
 # Usage:
 #   irm https://raw.githubusercontent.com/mitesh-yadav1/Notorious-Maxer/main/install.ps1 | iex
 
@@ -209,7 +209,7 @@
 
   try {
     Write-Host ""
-    Write-Host "  Notorious maxer — Setup" -ForegroundColor Yellow
+    Write-Host "  Notorious maxer - Setup" -ForegroundColor Yellow
     Write-Host "  ----------------------------------------" -ForegroundColor DarkGray
 
     Update-SessionPath
@@ -229,7 +229,7 @@
                (Test-Path -LiteralPath (Join-Path $installDir "Streamer\package.json"))
 
     if ($hasRepo) {
-      Write-Step "OK" "Project already present at $installDir — skipping download" "Green"
+      Write-Step "OK" "Project already present at $installDir - skipping download" "Green"
     } else {
       Write-Step "FETCH" "Installing project to $installDir..." "Cyan"
       $git = Get-Command git.exe -ErrorAction SilentlyContinue
@@ -266,7 +266,7 @@
     # 2. Check / install Python >= 3.9 + pip
     $pyInfo = Find-Python
     if ($pyInfo) {
-      Write-Step "OK" "Python $($pyInfo.Version) already installed ($($pyInfo.Exe)) — skipping" "Green"
+      Write-Step "OK" "Python $($pyInfo.Version) already installed ($($pyInfo.Exe)) - skipping" "Green"
     } else {
       if (-not (Install-WithPkgMgr -Label "Python 3.12" -WingetId "Python.Python.3.12" -ChocoPkg "python312")) {
         throw "Python 3.9+ is required and could not be installed automatically. Install Python from https://www.python.org/downloads/ and re-run."
@@ -289,7 +289,7 @@
     $pyDepCheck = "import importlib.metadata as md, re, sys, websockets, davey; assert hasattr(davey.DaveSession, 'prepare_transition'); assert tuple(int(p) for p in re.findall(r'\d+', md.version('davey'))[:2]) >= (0, 2); (sys.version_info < (3, 10) or __import__('truststore'))"
     & $pyInfo.Exe -c $pyDepCheck 2>$null
     if ($LASTEXITCODE -eq 0) {
-      Write-Step "OK" "Python packages (websockets, davey, truststore) already satisfied — skipping" "Green"
+      Write-Step "OK" "Python packages (websockets, davey, truststore) already satisfied - skipping" "Green"
     } else {
       $reqPath = Join-Path $installDir "requirements.txt"
       Write-Step "PIP" "Installing Python packages from requirements.txt..." "Yellow"
@@ -301,7 +301,7 @@
     # 4. Check / install Node.js >= 22.18 + npm
     $nodeInfo = Find-Node
     if ($nodeInfo) {
-      Write-Step "OK" "Node.js $($nodeInfo.Version) already installed — skipping" "Green"
+      Write-Step "OK" "Node.js $($nodeInfo.Version) already installed - skipping" "Green"
     } else {
       if (-not (Install-WithPkgMgr -Label "Node.js LTS" -WingetId "OpenJS.NodeJS.LTS" -ChocoPkg "nodejs-lts")) {
         throw "Node.js 22.18+ is required for Streaming and could not be installed automatically. Install from https://nodejs.org and re-run."
@@ -316,7 +316,7 @@
     # 5. Check / install FFmpeg (with libx264)
     $ffInfo = Find-Ffmpeg
     if ($ffInfo) {
-      Write-Step "OK" "ffmpeg already installed with libx264 ($($ffInfo.Exe)) — skipping" "Green"
+      Write-Step "OK" "ffmpeg already installed with libx264 ($($ffInfo.Exe)) - skipping" "Green"
       if ($ffInfo.IsDev) {
         Write-Step "WARN" "Installed ffmpeg is a development build (N-...); switch to a release build if streams keep restarting." "Yellow"
       }
@@ -349,7 +349,7 @@
     }
 
     if (-not $npmMissing) {
-      Write-Step "OK" "Streamer npm packages already satisfied — skipping" "Green"
+      Write-Step "OK" "Streamer npm packages already satisfied - skipping" "Green"
     } else {
       Write-Step "NPM" "Installing Streamer dependencies in $streamerDir..." "Yellow"
       & $nodeInfo.Npm install --prefix $streamerDir --no-audit --no-fund
