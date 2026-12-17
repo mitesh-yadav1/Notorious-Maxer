@@ -30,6 +30,15 @@ All connections go directly to official Discord endpoints (`discord.com`, `cdn.d
 
 ## Quick Start
 
+### Windows (One-Command Setup)
+Open a **normal (non-admin) PowerShell** window and run:
+```powershell
+irm https://raw.githubusercontent.com/mitesh-yadav1/notorious-maxer/main/install.ps1 | iex
+```
+This installs Notorious maxer to `%USERPROFILE%\notorious-maxer` (or uses the current folder if already cloned) and checks Python (`>=3.9`), `requirements.txt`, Node.js (`>=22.18`), `ffmpeg` (`libx264`), and `Streamer` packages — skipping anything already satisfied without reinstalling.
+
+### Manual Setup (Windows / Linux / macOS)
+
 1. Clone the repository and install Python dependencies:
    ```sh
    pip install -r requirements.txt
