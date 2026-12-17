@@ -1,6 +1,6 @@
 ﻿# Notorious maxer — Windows one-command installer / launcher
 # Usage:
-#   irm https://raw.githubusercontent.com/mitesh-yadav1/notorious-maxer/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/mitesh-yadav1/Notorious-Maxer/main/install.ps1 | iex
 
 & {
   $ErrorActionPreference = "Continue"
@@ -11,8 +11,8 @@
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
   } catch {}
 
-  $RepoUrl = "https://github.com/mitesh-yadav1/notorious-maxer.git"
-  $ZipUrl  = "https://github.com/mitesh-yadav1/notorious-maxer/archive/refs/heads/main.zip"
+  $RepoUrl = "https://github.com/mitesh-yadav1/Notorious-Maxer.git"
+  $ZipUrl  = "https://github.com/mitesh-yadav1/Notorious-Maxer/archive/refs/heads/main.zip"
 
   function Write-Step($tag, $msg, $color = "Cyan") {
     Write-Host ("  [{0,-7}] " -f $tag) -ForegroundColor $color -NoNewline
