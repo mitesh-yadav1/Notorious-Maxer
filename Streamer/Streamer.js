@@ -721,6 +721,30 @@ function patchGateway(client) {
   ws.__tokerPatched = true;
 }
 
+function patchMessageComponents(MessageActionRow) {
+  try {
+    const BaseMsgComp = Object.getPrototypeOf(MessageActionRow);
+    if (!BaseMsgComp || typeof BaseMsgComp.create !== "function" || BaseMsgComp.__nmPatched) return;
+    const origCreate = BaseMsgComp.create;
+    BaseMsgComp.create = function (data, client) {
+      if (!data || typeof data !== "object") return null;
+      try {
+        const out = origCreate.call(this, data, client);
+        return out === undefined ? { type: data.type ?? null, id: data.id ?? null, data, toJSON: () => data } : out;
+      } catch (e) {
+        if (e && (e.code === "INVALID_TYPE" || /MessageComponentType/i.test(String(e.message)))) {
+          if (client && typeof client.emit === "function") {
+            try { client.emit("debug", `[BaseMessageComponent] Ignored unknown component type: ${data.type}`); } catch {}
+          }
+          return { type: data.type ?? null, id: data.id ?? null, data, toJSON: () => data };
+        }
+        throw e;
+      }
+    };
+    BaseMsgComp.__nmPatched = true;
+  } catch {}
+}
+
 const hrs = s => (s / 3600).toFixed(2);
 const capSec = () => CONFIG.maxSessionHours * 3600;
 
@@ -1068,9 +1092,10 @@ async function main() {
     }
   };
 
-  let Client, Streamer, prepareStream, playStream, Utils, Encoders, BaseMediaConnection;
+  let Client, MessageActionRow, Streamer, prepareStream, playStream, Utils, Encoders, BaseMediaConnection;
   try {
-    ({ Client } = require("@lng2004/discord.js-selfbot-v13"));
+    ({ Client, MessageActionRow } = require("@lng2004/discord.js-selfbot-v13"));
+    patchMessageComponents(MessageActionRow);
     process.env.FFMPEG_PATH = CONFIG.ffmpeg;
     ({ Streamer, prepareStream, playStream, Utils, Encoders, BaseMediaConnection } = await import("@dank074/discord-video-stream"));
   } catch (e) {
