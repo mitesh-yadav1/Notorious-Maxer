@@ -37,6 +37,14 @@ irm https://raw.githubusercontent.com/mitesh-yadav1/Notorious-Maxer/main/install
 ```
 This installs Notorious maxer to `%USERPROFILE%\notorious-maxer` (or uses the current folder if already cloned) and checks Python (`>=3.9`), `requirements.txt`, Node.js (`>=22.18`), `ffmpeg` (`libx264`), and `Streamer` packages — skipping anything already satisfied without reinstalling.
 
+### Linux / Android (Termux + Debian 13)
+```sh
+curl -fsSL https://raw.githubusercontent.com/mitesh-yadav1/Notorious-Maxer/main/install.sh | sh
+```
+Creates a `.venv`, installs only missing requirements (Python packages, Node.js `>=22.18`, `ffmpeg`, `fonts-dejavu-core`, and `Streamer` npm packages), and adds the `nmx` shortcut. Existing logins and stats are kept when re-run to update.
+
+For full Android phone setup (Termux from F-Droid, `proot-distro` Debian 13, wakelock, and running `Streamer.js`), see [docs/android.md](docs/android.md).
+
 ### Manual Setup (Windows / Linux / macOS)
 
 1. Clone the repository and install Python dependencies:
