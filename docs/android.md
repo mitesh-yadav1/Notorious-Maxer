@@ -1,90 +1,150 @@
 # Notorious maxer on Android (Termux + Debian 13)
 
-Yes — you can run **Notorious maxer** inside **Debian 13** under Termux (`proot-distro`) on a 64-bit Android phone.
+You can run **Notorious maxer** on any **64-bit Android phone** using **Debian 13** inside **Termux**.
 
-> **Important:** Install Termux from **F-Droid**, not the Google Play Store (the Play Store build is outdated and breaks packages).  
-> In plain Termux (without Debian), only **Game Time (Endpoint run)** works — **Streaming** and **Watcher** require Debian 13 (`glibc >= 2.38`).
+> **Important:**
+> - Install **Termux from F-Droid** — do **not** use the Google Play Store version (it is outdated and breaks installs).
+> - Always look at the start of your prompt so you paste commands in the right place:
+>   - `~ $` = **plain Termux**
+>   - `root@localhost:~#` = **inside Debian**
 
 ---
 
 ## One-time setup
 
-Paste one line at a time, check it stayed on one line, then press Enter.
+Paste **one line at a time**, make sure it stayed on one line, then press Enter.
 
-### 1. In Termux
+### Step 1 — Install Debian (in Termux: `~ $`)
 ```sh
 pkg upgrade -y
 pkg install -y proot-distro
 proot-distro install debian
 proot-distro login debian
 ```
+Your prompt should now change from `~ $` to **`root@localhost:~#`**.
 
-### 2. Inside Debian — verify version
+### Step 2 — Check Debian version (in Debian: `root@localhost:~#`)
 ```sh
 cat /etc/debian_version
 ```
-It should start with `13`.
+It must start with **`13`**.
 
-> If it shows `12`, `node-datachannel` (used by Streaming) will fail because Debian 12 ships glibc `2.36` (`< 2.38`). Reinstall with the current `proot-distro` (`pkg upgrade -y && proot-distro remove debian && proot-distro install debian`).
+> If it shows `12`, Streaming will fail because Debian 12 ships glibc `2.36` (Streaming needs `2.38+`). Exit back to Termux (`exit`), then run:
+> ```sh
+> pkg upgrade -y
+> proot-distro remove debian
+> proot-distro install debian
+> proot-distro login debian
+> ```
 
-### 3. Install Notorious maxer & dependencies
+### Step 3 — Install Notorious maxer & all requirements (in Debian: `root@localhost:~#`)
 ```sh
 apt update
 apt install -y curl python3-venv
 curl -fsSL https://raw.githubusercontent.com/mitesh-yadav1/Notorious-Maxer/main/install.sh | sh
 ```
-What this does (without reinstalling anything already satisfied):
-- Installs Notorious maxer to `~/notorious-maxer` (or updates cleanly while keeping your saved login, accounts, and streamed hours).
-- Creates `.venv` and installs `requirements.txt` (`websockets`, `davey`, `truststore`).
-- Installs Node.js `24.x` (`>= 22.18`), `ffmpeg` (`libx264`), `fonts-dejavu-core` (for the local stream card), and `Streamer` npm packages.
-- Creates the `nmx` shortcut at `/usr/local/bin/nmx`.
+Wait for it to finish. It automatically:
+- Downloads Notorious maxer to `/root/notorious-maxer`
+- Creates `.venv` and installs Python packages (`websockets`, `davey`, `truststore`)
+- Installs Node.js `24.x`, `ffmpeg` (with `libx264`, using `--no-install-recommends` to skip GUI bloat), `fonts-dejavu-core` (for the stream card), and `Streamer` npm packages
+- Creates the `nmx` shortcut at `/usr/local/bin/nmx`
+- Skips anything that is already installed
 
-*(If you only want Game Time Endpoint run without Node.js/ffmpeg, run: `curl -fsSL https://raw.githubusercontent.com/mitesh-yadav1/Notorious-Maxer/main/install.sh | NOTORIOUS_SKIP_STREAM_DEPS=1 sh`.)*
+> **Don't need Streaming?** If you only want **Game Time -> Endpoint run** (and Game Variety / Inspect Profile) without downloading Node.js or `ffmpeg`, use this line instead:
+> ```sh
+> curl -fsSL https://raw.githubusercontent.com/mitesh-yadav1/Notorious-Maxer/main/install.sh | NOTORIOUS_SKIP_STREAM_DEPS=1 sh
+> ```
+> **What does "Endpoint run" mean?** Game Time has two modes: *Stand-ins* (starts fake game processes next to the Discord desktop app — PC only) and *Endpoint run* (sends batched game-activity telemetry directly to Discord over HTTPS — works on Android too).
 
----
-
-## Running Notorious maxer
-
-Open the main menu anytime inside Debian with:
+### Step 4 — Optional: let `nmx` work straight from plain Termux (`~ $`)
+Run this **only after Step 3 finishes** inside Debian. Type `exit` to return to plain Termux (`~ $`), then run:
 ```sh
-nmx
+printf '#!/bin/sh\nexec proot-distro login debian -- /usr/local/bin/nmx "$@"\n' > "$PREFIX/bin/nmx"
+chmod +x "$PREFIX/bin/nmx"
 ```
-
-### First Streaming run
-In `proot-distro` Debian (no desktop terminal emulator), run the streamer directly in a Termux session:
-1. Swipe in from the left edge of Termux -> **New session**.
-2. Log into Debian and start the streamer:
-   ```sh
-   proot-distro login debian
-   cd ~/notorious-maxer/Streamer
-   node Streamer.js
-   ```
-3. Paste your account token when asked once (saved locally to `Streamer/streamertoken2.json`).
-4. Pick a streaming mode with ↑ ↓ and press Enter.
-5. Pick a voice channel from your server list (your own private server + an alt running `Start Watcher` avoids crowded-channel stream drops).
-
-### After that
-- Open Termux -> `proot-distro login debian` -> `cd ~/notorious-maxer/Streamer && node Streamer.js`
-- Pull down the Termux notification -> tap **Acquire wakelock** so Android does not sleep or kill the session.
-- To stop cleanly, type `end` and press Enter (or `Ctrl+C`).
+Now you can just type `nmx` as soon as you open Termux without typing `proot-distro login debian` first.
 
 ---
 
-## Update
+## How to start it later
 
-Stop any running stream with `end`, then inside Debian run:
+### Open the main menu (Game Time, Game Variety, Inspect, etc.)
+- **If you did Step 4 (from plain Termux `~ $`):**
+  ```sh
+  nmx
+  ```
+- **Without Step 4 (log into Debian first):**
+  ```sh
+  proot-distro login debian
+  nmx
+  ```
+- **Direct command (without the `nmx` shortcut, inside Debian):**
+  ```sh
+  cd ~/notorious-maxer
+  .venv/bin/python NotoriousMaxer.py
+  ```
+
+### Start Streaming
+Inside Debian (`root@localhost:~#`), run:
+```sh
+cd ~/notorious-maxer/Streamer
+node Streamer.js
+```
+1. Paste your account token when asked once (saved to `Streamer/streamertoken2.json`).
+2. Pick a streaming mode with ↑ ↓ and press Enter.
+3. Pick a voice channel from your server list (your own private server + an alt running **Start Watcher** avoids crowded-channel stream drops).
+
+> **Keep the menu open at the same time:** swipe in from the left edge of Termux -> **New session**, then run `proot-distro login debian` -> `nmx` so the stream keeps running in the first session.
+
+### Keep it running in the background
+- Pull down your Android notification shade -> find **Termux** -> tap **Acquire wakelock** so Android doesn't pause or kill it when the screen turns off.
+- To stop a stream cleanly, type `end` and press Enter (or press `Ctrl+C`).
+
+---
+
+## How to update
+
+Stop any running stream with `end`, then inside Debian (`root@localhost:~#`) run:
 ```sh
 curl -fsSL https://raw.githubusercontent.com/mitesh-yadav1/Notorious-Maxer/main/install.sh | sh
 ```
-Your saved credentials (`session.json`, `accounts/`, `Watcher/watcher_session.json`, `Streamer/streamertoken2.json`), custom video (`Streamer/assets/`), and streamed hours (`Streamer/streamer_stats.json`) stay untouched.
+Your saved logins (`session.json`, `accounts/`, `Watcher/watcher_session.json`, `Streamer/streamertoken2.json`), custom video (`Streamer/assets/`), and streamed hours (`Streamer/streamer_stats.json`) stay untouched.
 
 ---
 
-## Troubleshooting slow `apt` downloads
+## Quick fixes (troubleshooting)
 
-If `deb.debian.org` crawls (e.g. `15–70 kB/s` on a fast connection):
-- Force IPv4 and skip recommended GUI/Vulkan bloat (already downloaded `.deb` files stay cached):
+### 1. `Error: Unable to locate package python3-venv`
+You pasted the Debian `apt` commands in **plain Termux** (`~ $`). Run `proot-distro login debian` first so your prompt says `root@localhost:~#`, then run Step 3 again.
+
+### 2. `apt` downloads crawl at `15–70 kB/s` even on fast Wi-Fi/data
+Press `Ctrl+C` (already downloaded files stay cached), then inside Debian (`root@localhost:~#`) force IPv4 and skip recommended packages:
+```sh
+apt-get install -y --no-install-recommends -o Acquire::ForceIPv4=true ffmpeg fonts-dejavu-core
+```
+If `deb.debian.org` is still slow, switch to a regional mirror in Debian 13's sources file and retry:
+```sh
+sed -i 's|deb.debian.org|ftp.sg.debian.org|g' /etc/apt/sources.list.d/debian.sources
+apt update
+apt-get install -y --no-install-recommends -o Acquire::ForceIPv4=true ffmpeg fonts-dejavu-core
+```
+Then re-run the `curl ... | sh` line from Step 3 to finish setup (it skips everything already installed).
+
+### 3. `nmx: command not found`
+- If your prompt is **`~ $`** (plain Termux): either run `proot-distro login debian` first, or add the Termux wrapper from Step 4.
+- If your prompt is **`root@localhost:~#`** (inside Debian): create `/usr/local/bin/nmx` directly:
   ```sh
-  apt-get install -y --no-install-recommends -o Acquire::ForceIPv4=true ffmpeg fonts-dejavu-core
+  printf '#!/bin/sh\ncd /root/notorious-maxer || exit 1\nexec /root/notorious-maxer/.venv/bin/python NotoriousMaxer.py "$@"\n' > /usr/local/bin/nmx
+  chmod +x /usr/local/bin/nmx
+  hash -r
+  nmx
   ```
-- If it is still slow, switch `deb.debian.org` to another regional Debian mirror (e.g. `ftp.sg.debian.org` or `ftp.de.debian.org`) in `/etc/apt/sources.list.d/debian.sources` and run `apt update`, then re-run the `curl` line above.
+
+### 4. `Warning: proot-distro should not be executed as root user` when running `nmx`
+This means you ran Step 4's Termux wrapper while `/usr/local/bin/nmx` didn't exist inside Debian yet. Run the 4 lines from **Fix #3** inside Debian (`root@localhost:~#`) to create `/usr/local/bin/nmx`, and it will stop happening.
+
+### 5. `nmx` still says `.venv/bin/python: not found`
+Re-run the installer inside Debian (`root@localhost:~#`):
+```sh
+curl -fsSL https://raw.githubusercontent.com/mitesh-yadav1/Notorious-Maxer/main/install.sh | sh
+```
