@@ -85,7 +85,12 @@ Now you can just type `nmx` as soon as you open Termux without typing `proot-dis
   ```
 
 ### Start Streaming
-Inside Debian (`root@localhost:~#`), run:
+You can start it directly from the menu:
+1. Run `nmx` -> **Streaming** -> **Start streaming**.
+2. Pick your mode and voice channel.
+3. When asked, select **Yes, run here in this terminal** — your account token is handed off automatically with no command copy-paste needed.
+
+Or start the streamer directly without the menu (inside Debian `root@localhost:~#`):
 ```sh
 cd ~/notorious-maxer/Streamer
 node Streamer.js

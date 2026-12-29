@@ -3297,6 +3297,20 @@ class ApplicationController:
                                "Install a release build of ffmpeg if the stream keeps restarting")
         return node
 
+    def _run_in_current_terminal(self, cmd: list[str], cwd: Path, label: str,
+                                 extra_env: dict[str, str] | None = None) -> int:
+        C = self.stream_console
+        run_env = {**os.environ, **extra_env} if extra_env else None
+        C.info(f"Running {label} in this terminal. Type end (or Ctrl+C) to stop and return to the menu.")
+        prev_sigint = signal.signal(signal.SIGINT, signal.SIG_IGN)
+        try:
+            return subprocess.call(cmd, cwd=str(cwd), env=run_env)
+        except OSError as exc:
+            C.err(label, f"could not start ({exc})")
+            return 1
+        finally:
+            signal.signal(signal.SIGINT, prev_sigint)
+
     def _open_streamer(self, args: Sequence[str] = ()):
         C = self.stream_console
         node = self._streamer_preflight()
@@ -3314,6 +3328,19 @@ class ApplicationController:
         if os.name != "nt":
             terminal = find_terminal_posix()
             if not terminal:
+                choice = arrow_menu(
+                    "No separate terminal window available. Run streamer right here?",
+                    ["Yes, run here in this terminal (recommended on Termux)", "No, show the manual command"],
+                )
+                if choice == 0:
+                    handed = self._hand_token_to_streamer()
+                    try:
+                        if handed:
+                            C.ok("streamer", "starting here with this account's token")
+                        self._run_in_current_terminal(cmd, STREAMER_DIR, "streamer", {"FFMPEG_PATH": ffmpeg} if ffmpeg else None)
+                    finally:
+                        self._drop_streamer_handoff()
+                    return None
                 C.warn("streamer", manual)
                 if not os.environ.get("TMUX"):
                     C.info("Tip: start Notorious maxer inside tmux and it opens the streamer in a new tmux window by itself.")
@@ -3430,6 +3457,14 @@ class ApplicationController:
         if os.name != "nt":
             terminal = find_terminal_posix()
             if not terminal:
+                choice = arrow_menu(
+                    "No separate terminal window available. Run watcher right here?",
+                    ["Yes, run here in this terminal (recommended on Termux)", "No, show the manual command"],
+                )
+                if choice == 0:
+                    C.ok("watcher", "starting here — enter your ALT account token once when asked (saved to Watcher/watcher_session.json)")
+                    self._run_in_current_terminal(cmd, WATCHER_DIR, "watcher")
+                    return None
                 C.warn("watcher", manual)
                 return None
         where = "a new window"
