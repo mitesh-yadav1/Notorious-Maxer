@@ -278,17 +278,17 @@ if [ "$IS_PLAIN_TERMUX" -eq 0 ] && [ -z "${NOTORIOUS_SKIP_STREAM_DEPS:-}" ]; the
         ensure_apt_update
         if [ "$NEED_NODE" -eq 1 ]; then
           step "INSTALL" "Installing Node.js ${NODESOURCE_MAJOR}.x via NodeSource..."
-          run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates
+          run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl ca-certificates
           run_root bash -c "set -euo pipefail; curl -fsSL https://deb.nodesource.com/setup_${NODESOURCE_MAJOR}.x | bash -"
-          run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y nodejs
+          run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends nodejs
         fi
         if [ "$NEED_FF" -eq 1 ]; then
           step "INSTALL" "Installing ffmpeg via apt..."
-          run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y ffmpeg
+          run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg
         fi
         if [ "$NEED_FONT" -eq 1 ]; then
           step "INSTALL" "Installing fonts-dejavu-core for stream card..."
-          run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y fonts-dejavu-core || true
+          run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-dejavu-core || true
         fi
       else
         step "WARN" "Root/sudo needed to install missing streaming packages (Node.js / ffmpeg)."

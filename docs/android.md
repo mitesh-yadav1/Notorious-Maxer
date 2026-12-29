@@ -77,3 +77,14 @@ Stop any running stream with `end`, then inside Debian run:
 curl -fsSL https://raw.githubusercontent.com/mitesh-yadav1/Notorious-Maxer/main/install.sh | sh
 ```
 Your saved credentials (`session.json`, `accounts/`, `Watcher/watcher_session.json`, `Streamer/streamertoken2.json`), custom video (`Streamer/assets/`), and streamed hours (`Streamer/streamer_stats.json`) stay untouched.
+
+---
+
+## Troubleshooting slow `apt` downloads
+
+If `deb.debian.org` crawls (e.g. `15–70 kB/s` on a fast connection):
+- Force IPv4 and skip recommended GUI/Vulkan bloat (already downloaded `.deb` files stay cached):
+  ```sh
+  apt-get install -y --no-install-recommends -o Acquire::ForceIPv4=true ffmpeg fonts-dejavu-core
+  ```
+- If it is still slow, switch `deb.debian.org` to another regional Debian mirror (e.g. `ftp.sg.debian.org` or `ftp.de.debian.org`) in `/etc/apt/sources.list.d/debian.sources` and run `apt update`, then re-run the `curl` line above.
