@@ -7,11 +7,13 @@ All connections go directly to official Discord endpoints (`discord.com`, `cdn.d
 ## Features
 
 - **Game Time**:
-  - **Stand-ins (recommended)**: Launches lightweight local stand-in processes named after detectable games while the official Discord desktop client is running.
+  - **Stand-ins (recommended on PC)**: Launches lightweight local stand-in processes named after detectable games while Discord (official desktop app or supported clients like Vesktop/Equibop/Legcord/ArmCord/WebCord with arRPC enabled) is running.
+  - **Mobile Stand-ins (Termux / Android)**: Zero-dependency Node.js 22+ 1x real-time Game Time idler (`GameTime/StandInsTermux.js`) with wake lock, resilient gateway resume, and per-account state.
   - **Endpoint run**: Submits batched game telemetry directly to Discord (manual or scheduled daily via Windows Task Scheduler / Linux `cron`).
 - **Game Variety**: Iterates across Discord's detectable games catalog.
-- **Streaming**: Runs a real Go Live stream in a chosen voice channel via `Streamer/Streamer.js` (Node.js + `ffmpeg`), optionally looping `Streamer/assets/video.mp4` behind the local stream card.
+- **Streaming**: Runs a real Go Live stream in a chosen voice channel via `Streamer/Streamer.js` (Node.js + `ffmpeg`), optionally looping `Streamer/assets/video.mp4` behind the local stream card. Runs inline in the current terminal on Termux/headless Linux if no second terminal window is available.
 - **Start Watcher**: Launches `Watcher/stream_watcher.py` on an alt account so stream hours count while someone watches in the voice channel (your alt's bio and custom status stay untouched).
+- **Void Badge**: Shows your Orb balance, current tier, and recommended throw with a gradient progress bar, and **preselects `Cancel`** before spending Orbs (cannot be recovered once sent).
 - **Inspect Discord Profile & Badges**: Displays equipped profile badges and badge tier progress.
 - **Multi-account support**: Switch or add accounts with encrypted local secret storage (Windows DPAPI + user ACL via `icacls`, or Linux `secret-tool` desktop keyring).
 

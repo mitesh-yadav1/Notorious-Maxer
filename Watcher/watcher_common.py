@@ -387,7 +387,11 @@ def get_token(fresh=False):
     if not token:
         print("The alt account token is saved to watcher_session.json.")
         for _ in range(3):
-            token = secret_store.masked_input("Alt account token: ").strip().strip('"').strip("'")
+            try:
+                token = secret_store.masked_input("Alt account token: ").strip().strip('"').strip("'")
+            except (EOFError, KeyboardInterrupt):
+                print()
+                sys.exit("No token provided.")
             if not token or (" " not in token and len(token) >= 30):
                 break
             print("That does not look like a user token (too short or contains spaces), paste it again.")

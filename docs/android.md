@@ -54,7 +54,7 @@ Wait for it to finish. It automatically:
 > ```sh
 > curl -fsSL https://raw.githubusercontent.com/mitesh-yadav1/Notorious-Maxer/main/install.sh | NOTORIOUS_SKIP_STREAM_DEPS=1 sh
 > ```
-> **What does "Endpoint run" mean?** Game Time has two modes: *Stand-ins* (starts fake game processes next to the Discord desktop app — PC only) and *Endpoint run* (sends batched game-activity telemetry directly to Discord over HTTPS — works on Android too).
+> **What does "Endpoint run" mean?** Game Time has three modes: *Stand-ins* (starts fake game processes next to the Discord desktop app — PC only), *Mobile Stand-ins* (runs 1x real-time Game Time heartbeats with Node.js 22+, wake lock, and zero extra npm deps — works great on Android), and *Endpoint run* (sends batched game-activity telemetry directly to Discord over HTTPS — works on Android too without Node.js).
 
 ### Step 4 — Optional: let `nmx` work straight from plain Termux (`~ $`)
 Run this **only after Step 3 finishes** inside Debian. Type `exit` to return to plain Termux (`~ $`), then run:

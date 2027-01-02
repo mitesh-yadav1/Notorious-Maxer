@@ -363,7 +363,7 @@ def is_android() -> bool:
 ANDROID_NO_GAME_TIME = "Stand-ins need the Discord desktop app on this device, on a phone use the Endpoint run"
 DISCORD_SETTLE_SECONDS = 8.0
 DISCORD_PROCESS_NAMES = ("discord.exe", "discordptb.exe", "discordcanary.exe", "discorddevelopment.exe")
-DISCORD_PGREP_PATTERN = "discord|discordptb|discordcanary|discord-ptb|discord-canary|discord ptb|discord canary"
+DISCORD_PGREP_PATTERN = "discord|discordptb|discordcanary|discord-ptb|discord-canary|discord ptb|discord canary|discord-phoenix"
 
 
 def discord_running() -> bool:
@@ -383,11 +383,12 @@ def discord_running() -> bool:
         return False
 
 
-def discord_can_see_games(T: TerminalInterface) -> bool:
+def discord_can_see_games(T: TerminalInterface, client: str = "Discord") -> bool:
     if os.name == "nt" or not os.path.isdir("/proc"):
         return True
+    match = ["-ix", DISCORD_PGREP_PATTERN] if client == "Discord" else ["-if", client.lower()]
     try:
-        pids = subprocess.run(["pgrep", "-ix", DISCORD_PGREP_PATTERN], capture_output=True, text=True, timeout=10).stdout.split()
+        pids = subprocess.run(["pgrep", *match], capture_output=True, text=True, timeout=10).stdout.split()
     except Exception:
         return True
     kinds = set()
@@ -415,9 +416,9 @@ def discord_can_see_games(T: TerminalInterface) -> bool:
         T.warning("discord", "Snap Discord only sees games after: snap connect discord:system-observe")
         return True
     if "user" in kinds:
-        T.failure("discord", "Discord runs as another user, it only sees games of its own user, start Notorious maxer without sudo")
+        T.failure("discord", f"{client} runs as another user, it only sees games of its own user, start Notorious maxer without sudo")
     else:
-        T.failure("discord", "Flatpak Discord cannot see other programs, so it never detects games, use the .deb/.rpm/.tar.gz app")
+        T.failure("discord", f"Flatpak {client} cannot see other programs, so it never detects games, use the .deb/.rpm/.tar.gz app")
     return False
 
 
@@ -429,11 +430,25 @@ def other_discord_client() -> str:
         return ""
     for name in OTHER_DISCORD_CLIENTS:
         try:
-            if subprocess.run(["pgrep", "-if", name.lower()], capture_output=True, timeout=10).returncode == 0:
+            if subprocess.run(["pgrep", "-u", str(os.geteuid()), "-if", name.lower()], capture_output=True, timeout=10).returncode == 0:
                 return name
         except Exception:
             return ""
     return ""
+
+
+def any_client_running() -> bool:
+    return discord_running() or bool(other_discord_client())
+
+
+def other_client_ready(T: TerminalInterface, name: str) -> bool:
+    if not discord_can_see_games(T, name):
+        return False
+    if not discord_ipc_ready():
+        T.failure("discord", f"{name} is open but its Rich Presence is off, turn on arRPC (Rich Presence) in {name}'s settings, it detects the games")
+        return False
+    T.success("discord", f"{name} is open, it detects the games through its Rich Presence")
+    return True
 
 
 def discord_ipc_ready() -> bool:
@@ -546,20 +561,18 @@ def ensure_discord_ready(T: TerminalInterface) -> bool:
         return False
     other = other_discord_client()
     if other:
-        T.warning("discord", f"{other} is open, but Game Time is only known to count with the official Discord app")
+        return other_client_ready(T, other)
     T.warning("discord", "app is not open, starting it")
-    if not launch_discord(use_link=not other):
-        if other:
-            T.warning("discord", "the official Discord app (Stable, PTB or Canary) was not found, get it from discord.com/download")
+    if not launch_discord():
         T.warning("discord", "could not find the app to start, open Discord yourself, waiting for it")
     start = time.time()
     try:
         while not discord_running():
+            other = other_discord_client()
+            if other:
+                return other_client_ready(T, other)
             if time.time() - start > DISCORD_START_TIMEOUT:
                 T.failure("discord", f"Discord did not start within {DISCORD_START_TIMEOUT:g}s")
-                other = other_discord_client()
-                if other:
-                    T.warning("discord", f"{other} is open, but Game Time is only known to count with the official Discord app")
                 return False
             time.sleep(1.0)
         if not discord_can_see_games(T):
@@ -821,7 +834,7 @@ class GameTime:
                             T.warning("game time", f"{title.display_name}: stand-in process exited, moving on")
                             exited = True
                             break
-                        if not discord_running():
+                        if not any_client_running():
                             gone += step
                             if gone > DISCORD_START_TIMEOUT:
                                 T.warning("discord", "app was closed, stopping Game Time")

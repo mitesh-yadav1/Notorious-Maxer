@@ -1923,12 +1923,12 @@ async function main() {
       shutdown(1);
       break;
     }
-    const leave = ["gateway-down", "voice-lost", "voice-silent", "voice-dropped"].includes(reason) || state.badStreak === 3;
+    const leave = ["gateway-down", "voice-lost", "voice-silent", "voice-dropped"].includes(reason) || (state.badStreak >= 3 && state.badStreak % 3 === 0);
     if (feedFail && state.feedFails.length === 3) log("hint", `the stream keeps failing within a minute (${why}), ${hint}`);
     const wait = reason === "stream-lost" || reason === "stream-silent" ? CONFIG.restartDelayMs : Math.min(30000, CONFIG.restartDelayMs * (1 + state.badStreak));
     console.log(`stream ended, restarting in ${wait / 1000}s`);
     await nap(wait);
-    if (leave) leaveNow();
+    if (leave) { leaveNow(); await nap(1500); }
   }
 
   if (!stopping) say("38;5;43", "done");

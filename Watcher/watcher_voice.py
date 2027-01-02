@@ -63,8 +63,8 @@ class VoiceLink:
         self.pending = {}
         self.mls_failures = 0
 
-    def say(self, msg):
-        log(f"[{self.label}] {msg}", color="gray")
+    def say(self, msg, color="gray"):
+        log(f"[{self.label}] {msg}", color=color)
 
     def dave_has(self, name):
         return self.dave is not None and hasattr(self.dave, name)
@@ -308,7 +308,7 @@ class VoiceLink:
             await self.reinit_dave()
             return
         self.mls_failures = 0
-        self.say(f"MLS {what} processed")
+        self.say(f"MLS {what} processed", "green")
         self.pending[tid] = self.dave_version
         if self.dave_has("prepare_transition"):
             self.dave.prepare_transition(tid, self.dave_version)

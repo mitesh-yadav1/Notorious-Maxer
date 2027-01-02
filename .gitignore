@@ -22,6 +22,7 @@ Streamer/assets/
 # GameTime state and generated launchers
 GameTime/gametime_auto.json*
 GameTime/gametime_auto.lock
+GameTime/gametime_mobile_*.json
 GameTime/gametime_run.cmd
 GameTime/gametime_task.xml
 
